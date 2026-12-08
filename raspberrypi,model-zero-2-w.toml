@@ -1,0 +1,63 @@
+# file version 0.2
+[manager]
+monitor_udev = true
+need_libusb = true
+usb_vid = 0x1e0e
+usb_pid = 0x9011
+
+# Delay between setting GPIO and PWRKEY sequence, set in microseconds
+#poweron_delay = 100000
+
+# uncomment for standalone mode:
+#[gpio]
+#chips = [ "1f02c00.pinctrl" ] # modify according to resulting paths for the 0x25 (B) GPIO expanders
+#pwrkey = { chip = 0, line = 2 } # 0x25 P02
+#reset = { chip = 0, line = 3 } # 0x25 P03
+
+[at]
+uart = "/dev/ttyACM2"
+configure = [
+# Each command has 4 possible elements:
+#   * `cmd`   : the AT command itself, which will be translated to "AT+`cmd`"
+#   * `subcmd`: the subcommand in case a single AT command can be used
+#               to change multiple parameters, such as QCFG (optional)
+#   * `value` : the commands, argument, usually used to set the value of
+#               a specific parameter (optional)
+#   * `expect`: the expected return value; the command is first executed
+#               without any value in order to query the current state. This
+#               state is then compared to the `expect` string; if they don't
+#               match, the command is then executed with value `expect` in
+#               order to set the parameter to the configured value (optional)
+# A command can have `expect` OR `value` configured, but it shouldn't have both
+# Print software version
+    { cmd = "ATI" },
+# Print hardware version. useful for debug info collection
+    { cmd = "AT+HWVER" },
+# Configure audio
+#    { cmd = "AT+CCODECSWITCH", value=1 }, # not relevant to our codec-less A7862E modem.. for now
+# RI signaling using physical RI pin
+# not relevant yet. only next version brings RI to GPIO expander
+#    { cmd = "QCFG", subcmd = "risignaltype", expect = "\"physical\"" },
+# URC configuration for PP 1.0 (APREADY pin not connected): # MODIFY after RI pin becomes available
+#   * RING URC: extend pulse length
+#   * Incoming SMS URC: extend pulse length
+#   * Other URC: extend pulse length
+#   * Report URCs on all ports (serial and USB) for FOSS firmware
+#   * Delay reporting of URCs
+#   * Configure URC pin to UART Ring Indicator
+#    { cmd = "QCFG", subcmd = "urc/ri/ring", expect = "\"pulse\",2000,1000,5000,\"off\",1" },
+#    { cmd = "QCFG", subcmd = "urc/ri/smsincoming", expect = "\"pulse\",2000,1" },
+#    { cmd = "QCFG", subcmd = "urc/ri/other", expect = "\"off\",1,1" },
+#    { cmd = "QCFG", subcmd = "urc/delay", expect = "1" },
+#    { cmd = "QCFG", subcmd = "urc/cache", expect = "0" },
+#    { cmd = "QCFG", subcmd = "urc/ri/pin", expect = "uart_ri" },
+#    { cmd = "QURCCFG", subcmd = "urcport", expect = "\"all\"" },
+]
+suspend = [
+]
+resume = [
+]
+reset = [ { cmd = "CFUN", value = "1,1" } ]
+
+[gnss]
+enabled = false
